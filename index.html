@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QA Practice App</title>
+<style>
+  :root { --bg:#eef3f8; --card:#ffffff; --text:#1c2733; --muted:#5b6b7b; --accent:#1f6feb; --err:#c62828; --ok:#1b7f3b; --line:#d3dce6; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#14191f; --card:#1d252e; --text:#e8eef4; --muted:#9aa9b8; --accent:#5b9cff; --err:#ff7b72; --ok:#4cc26f; --line:#33404d; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; display:grid; place-items:center; background:var(--bg); color:var(--text); font-family: system-ui, "Segoe UI", Arial, sans-serif; padding:16px; }
+  .card { width:100%; max-width:380px; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:28px; }
+  h1 { font-size:1.4rem; margin:0 0 4px; }
+  p.sub { margin:0 0 20px; color:var(--muted); font-size:.9rem; }
+  label { display:block; font-size:.85rem; margin:14px 0 6px; }
+  input { width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:6px; background:transparent; color:var(--text); font-size:1rem; }
+  input:focus, button:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+  button { margin-top:20px; width:100%; padding:11px; border:0; border-radius:6px; background:var(--accent); color:#fff; font-size:1rem; cursor:pointer; }
+  button.secondary { background:transparent; color:var(--accent); border:1px solid var(--accent); }
+  .msg { min-height:1.3em; margin-top:14px; font-size:.9rem; }
+  .error { color:var(--err); }
+  .success { color:var(--ok); }
+  .hint { margin-top:18px; padding-top:14px; border-top:1px solid var(--line); font-size:.8rem; color:var(--muted); }
+  .hidden { display:none; }
+  ul { padding-left:18px; }
+  li { margin:6px 0; }
+</style>
+</head>
+<body>
+
+<!-- Login page -->
+<main class="card" id="login-page">
+  <h1>Sign in</h1>
+  <p class="sub">QA Practice App</p>
+
+  <label for="username">Username</label>
+  <input id="username" type="text" autocomplete="off">
+
+  <label for="password">Password</label>
+  <input id="password" type="password" autocomplete="off">
+
+  <button id="login-button" type="button">Sign in</button>
+  <div id="message" class="msg" role="alert"></div>
+
+  <div class="hint">
+    Test login: username <b>admin</b>, password <b>1234</b><br>
+    Account locks after 3 wrong attempts.
+  </div>
+</main>
+
+<!-- Dashboard page -->
+<main class="card hidden" id="dashboard-page">
+  <h1 id="welcome-text">Welcome</h1>
+  <p class="sub">You are signed in.</p>
+  <ul>
+    <li>Build: <span id="build-number">1.0.0</span></li>
+    <li>Status: <span id="status-text" class="success">Active</span></li>
+  </ul>
+  <button id="logout-button" type="button" class="secondary">Sign out</button>
+</main>
+
+<script>
+  var VALID_USER = "admin";
+  var VALID_PASS = "1234";
+  var MAX_ATTEMPTS = 3;
+  var attempts = 0;
+  var locked = false;
+
+  var msg = document.getElementById("message");
+
+  function show(text, type) {
+    msg.textContent = text;
+    msg.className = "msg " + type;
+  }
+
+  document.getElementById("login-button").addEventListener("click", function () {
+    var user = document.getElementById("username").value.trim();
+    var pass = document.getElementById("password").value;
+
+    if (locked) {
+      show("Account locked. Refresh the page to try again.", "error");
+      return;
+    }
+    if (user === "" || pass === "") {
+      show("Enter both username and password.", "error");
+      return;
+    }
+    if (user === VALID_USER && pass === VALID_PASS) {
+      attempts = 0;
+      document.getElementById("login-page").classList.add("hidden");
+      document.getElementById("dashboard-page").classList.remove("hidden");
+      document.getElementById("welcome-text").textContent = "Welcome, " + user;
+      return;
+    }
+    attempts++;
+    if (attempts >= MAX_ATTEMPTS) {
+      locked = true;
+      show("Account locked after 3 wrong attempts.", "error");
+    } else {
+      show("Invalid username or password. Attempts left: " + (MAX_ATTEMPTS - attempts), "error");
+    }
+  });
+
+  document.getElementById("logout-button").addEventListener("click", function () {
+    document.getElementById("dashboard-page").classList.add("hidden");
+    document.getElementById("login-page").classList.remove("hidden");
+    document.getElementById("username").value = "";
+    document.getElementById("password").value = "";
+    show("You have signed out.", "success");
+  });
+</script>
+</body>
+</html>
